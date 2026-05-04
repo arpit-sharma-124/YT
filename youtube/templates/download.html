@@ -1,0 +1,390 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Convert & Download</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f2ed;
+      --surface: #ffffff;
+      --border: #e2ddd6;
+      --accent: #1a1a2e;
+      --accent2: #e85d26;
+      --text: #1a1a2e;
+      --muted: #9c9489;
+      --radius: 16px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, #c8c0b4 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      animation: fadeUp 0.35s ease both;
+    }
+
+    .top-strip {
+      background: var(--accent);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .strip-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .strip-title span { color: var(--accent2); }
+
+    .back-link {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover { color: #fff; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 0 8px 40px rgba(26,26,46,0.08);
+    }
+
+    .video-preview {
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .video-preview video {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      display: block;
+    }
+
+    .video-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 5px;
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-row::before,
+    .section-row::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+      background: var(--bg);
+    }
+
+    .input-row:focus-within { border-color: var(--accent); }
+
+    .input-prefix {
+      padding: 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      background: #ece8e1;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      border-right: 1.5px solid var(--border);
+    }
+
+    .height-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0 16px;
+      height: 48px;
+      font-size: 22px;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 1px;
+      color: var(--text);
+      background: transparent;
+    }
+
+    /* remove number arrows */
+    .height-input::-webkit-outer-spin-button,
+    .height-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .height-input[type=number] { -moz-appearance: textfield; }
+
+    .input-suffix {
+      padding: 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      background: #ece8e1;
+      border-left: 1.5px solid var(--border);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      padding: 5px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(26,26,46,0.04);
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(26,26,46,0.04);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .info-icon {
+      flex-shrink: 0;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .info-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .submit-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(232,93,38,0.3);
+    }
+
+    .submit-btn:hover {
+      background: #d44e1a;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(232,93,38,0.4);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <div class="top-strip">
+    
+    <a href="javascript:history.back()" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15,18 9,12 15,6"/>
+      </svg>
+      Back
+    </a>
+  </div>
+
+  <div class="card">
+
+    <!-- Video preview -->
+    <div class="video-preview">
+      <video autoplay muted playsinline controls>
+         <source src="{{ video.file.url }}" type="video/mp4">
+      </video>
+      <span class="video-label">Preview</span>
+    </div>
+
+    <div class="section-row">
+      <span class="section-label">Choose Resolution</span>
+    </div>
+
+    <!-- Form — POST height to your Django view -->
+    <form method="POST" action="">
+      {% csrf_token %}
+      <div style="display:flex;flex-direction:column;gap:16px;">
+
+        <div class="input-group">
+          <label class="input-label" for="height-input">
+            Output Height
+            <span class="input-hint">width auto-calculated</span>
+          </label>
+          <div class="input-row">
+            <span class="input-prefix">Height</span>
+            <input
+              class="height-input"
+              type="number"
+              name="height"
+              id="height-input"
+              placeholder="---"
+              min="144"
+              max="4320"
+              required
+            />
+            <span class="input-suffix">px</span>
+          </div>
+        </div>
+
+    
+        <div class="info-row">
+          <svg class="info-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span class="info-text">
+            Aspect ratio is preserved automatically. Higher resolution means larger file size and longer processing time.
+          </span>
+        </div>
+
+        <input type="hidden" name="video_id" value="{{ video.id }}">
+
+        <button type="submit" class="submit-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7,10 12,15 17,10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download
+        </button>
+
+      </div>
+    </form>
+
+  </div>
+</div>
+
+</body>
+</html>

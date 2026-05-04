@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Video</title>
+    <link rel="stylesheet" href="{% static 'css/create.css' %}">
+</head>
+<body>
+
+<div class="upload-container">
+    <h2>Upload Video</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label for="title">Title</label>
+        <input type="text" id="title" name="content" placeholder="Enter video title" max_length="200" required>
+
+        <label for="video">Select Video</label>
+        <input type="file" id="video" name="video" accept="video/*" required>
+
+        <button type="submit">Upload</button>
+    </form>
+</div>
+
+</body>
+</html>
